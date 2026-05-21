@@ -20,7 +20,7 @@ use Waterhole\Models\User;
  */
 function format_number(float $number, array $options = []): string
 {
-    return (new NumberFormatter(app()->getLocale()))->format($number, new Options(...$options));
+    return new NumberFormatter(app()->getLocale())->format($number, new Options(...$options));
 }
 
 /**
@@ -29,7 +29,7 @@ function format_number(float $number, array $options = []): string
 function compact_number(float $number): string
 {
     if ($number >= 100) {
-        $key = 'waterhole::system.compact-number-1' . str_repeat('0', floor(log10($number)));
+        $key = 'waterhole::system.compact-number-1'.str_repeat('0', floor(log10($number)));
 
         if (($format = __($key, [], app()->getLocale())) !== $key) {
             [$numberFormat, $unit] = str_split($format, strrpos($format, '0') + 1);
@@ -47,7 +47,7 @@ function compact_number(float $number): string
                 new Options(maximumFractionDigits: $fractionDigits),
             );
 
-            return $formattedNumber . $unit;
+            return $formattedNumber.$unit;
         }
     }
 
@@ -59,7 +59,7 @@ function compact_number(float $number): string
  */
 function emojify(?string $text): HtmlString|string
 {
-    if (!$text) {
+    if (! $text) {
         return '';
     }
 
@@ -73,7 +73,7 @@ function emojify(?string $text): HtmlString|string
  */
 function remove_formatting(?string $xml): string
 {
-    if (!$xml) {
+    if (! $xml) {
         return '';
     }
 
@@ -106,15 +106,15 @@ function get_contrast_color(string $hex): string
 function resolve_all(array $names, array ...$parameters): array
 {
     return array_filter(
-        array_map(fn($name) => rescue(fn() => resolve($name, ...$parameters)), $names),
+        array_map(fn ($name) => rescue(fn () => resolve($name, ...$parameters)), $names),
     );
 }
 
-function return_field(string $default = null): string
+function return_field(?string $default = null): string
 {
-    return '<input type="hidden" name="return" value="' .
-        old('return', request('return', $default)) .
-        '">';
+    return '<input type="hidden" name="return" value="'.
+        old('return', request('return', $default)).
+    '">';
 }
 
 function username(?User $user): string
@@ -147,11 +147,11 @@ function build_components(array $components, array $data = []): array
 
 function icon(?string $icon, array $attributes = []): string
 {
-    if (!$icon) {
+    if (! $icon) {
         return '';
     }
 
-    $attributes['class'] = ($attributes['class'] ?? '') . ' icon';
+    $attributes['class'] = ($attributes['class'] ?? '').' icon';
 
     if (str_starts_with($icon, 'emoji:')) {
         return sprintf(
@@ -164,7 +164,7 @@ function icon(?string $icon, array $attributes = []): string
     if (str_starts_with($icon, 'file:')) {
         return sprintf(
             '<img src="%s" alt="" %s>',
-            e(Storage::disk('public')->url('icons/' . substr($icon, 5))),
+            e(Storage::disk('public')->url('icons/'.substr($icon, 5))),
             new ComponentAttributeBag($attributes),
         );
     }
@@ -179,7 +179,7 @@ function icon(?string $icon, array $attributes = []): string
         return svg($icon, $attributes['class'], Arr::except($attributes, 'class'))->toHtml();
     } catch (SvgNotFound $e) {
         if (config('app.debug')) {
-            return '<script>console.warn("Icon [' . e($icon) . '] not found")</script>';
+            return '<script>console.warn("Icon ['.e($icon).'] not found")</script>';
         }
     }
 
