@@ -121,6 +121,10 @@ class ActionsController extends Controller
     {
         $actionable = $request->input('actionable');
 
+        if (!is_string($actionable) || $actionable === '') {
+            abort(400, 'No actionable given.');
+        }
+
         if (!($model = Extend\Actionables::get($actionable))) {
             abort(400, "The actionable [$actionable] does not exist");
         }
