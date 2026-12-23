@@ -29,10 +29,6 @@ trait HasImageAttributes
     ): static {
         $this->removeImage($attribute, $directory);
 
-        if (extension_loaded('exif')) {
-            $image->orientate();
-        }
-
         $encodedImage = $encode($image);
         $ext = Str::after($encodedImage->mime, '/');
 
